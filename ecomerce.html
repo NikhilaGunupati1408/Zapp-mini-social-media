@@ -1,0 +1,273 @@
+
+import React, { useState } from "react";
+import "./App.css";
+
+const initialOrders = [
+  { id: "ORD-1024", customer: "Rahul Sharma", address: "Tirupati, Andhra Pradesh", amount: 120, status: "In Transit" },
+  { id: "ORD-1025", customer: "Priya Reddy", address: "Renigunta Road, Tirupati", amount: 95, status: "Picked Up" },
+  { id: "ORD-1026", customer: "Arjun Kumar", address: "M.R. Palli, Tirupati", amount: 150, status: "Preparing" },
+  { id: "ORD-1027", customer: "Sneha Rao", address: "Air Bypass Road, Tirupati", amount: 110, status: "Delivered" },
+];
+
+function App() {
+  const [orders, setOrders] = useState(initialOrders);
+  const [activeTab, setActiveTab] = useState("Overview");
+  const [online, setOnline] = useState(true);
+
+  const completed = orders.filter(o => o.status === "Delivered").length;
+  const earnings = 1850 + (completed - 1) * 110;
+  const activeOrders = orders.filter(o => o.status !== "Delivered");
+
+  const updateOrder = (id) => {
+    setOrders(prev => prev.map(order => {
+      if (order.id !== id) return order;
+      const next = {
+        "Preparing": "Picked Up",
+        "Picked Up": "In Transit",
+        "In Transit": "Delivered"
+      };
+      return { ...order, status: next[order.status] || order.status };
+    }));
+  };
+
+  const statusColor = (status) => ({
+    "Preparing": "orange",
+    "Picked Up": "blue",
+    "In Transit": "purple",
+    "Delivered": "green"
+  }[status]);
+
+  return (
+    <div className="app">
+      <aside className="sidebar">
+        <div className="brand">
+          <span className="brand-icon">🚴</span>
+          <span>SwiftDeliver</span>
+        </div>
+
+        <div className="profile">
+          <div className="avatar">N</div>
+          <div>
+            <strong>Nikhila</strong>
+            <small>Delivery Partner</small>
+          </div>
+        </div>
+
+        <nav>
+          {[
+            ["Overview", "▦"],
+            ["Orders", "📦"],
+            ["Earnings", "₹"],
+            ["Performance", "📊"],
+          ].map(([name, icon]) => (
+            <button
+              key={name}
+              className={activeTab === name ? "nav-item active" : "nav-item"}
+              onClick={() => setActiveTab(name)}
+            >
+              <span>{icon}</span>{name}
+            </button>
+          ))}
+        </nav>
+
+        <div className="sidebar-bottom">
+          <div className="help-card">
+            <strong>Need help?</strong>
+            <p>Contact our delivery support team.</p>
+            <button onClick={() => alert("Support: 1800-000-000")}>
+              Get Support
+            </button>
+          </div>
+          <small>© 2026 SwiftDeliver</small>
+        </div>
+      </aside>
+
+      <main className="main">
+        <header className="topbar">
+          <div>
+            <h2>{activeTab}</h2>
+            <p>Tuesday, December 1, 2026</p>
+          </div>
+          <button
+            className={online ? "online-button" : "offline-button"}
+            onClick={() => setOnline(!online)}
+          >
+            <span className="dot" />
+            {online ? "You're Online" : "You're Offline"}
+          </button>
+        </header>
+
+        {activeTab === "Overview" && (
+          <>
+            <section className="welcome">
+              <div>
+                <h1>Good afternoon, Nikhila! 👋</h1>
+                <p>Here's what's happening with your deliveries today.</p>
+              </div>
+              <div className="welcome-icon">🛵</div>
+            </section>
+
+            <section className="stats">
+              <Stat title="Today's Earnings" value={`₹${earnings.toLocaleString("en-IN")}`} change="+12.5%" icon="💰" />
+              <Stat title="Completed Orders" value={completed + 17} change="+8.2%" icon="📦" />
+              <Stat title="Active Orders" value={activeOrders.length} change="In progress" icon="🚚" />
+              <Stat title="Customer Rating" value="4.9 ★" change="Excellent" icon="⭐" />
+            </section>
+
+            <section className="content-grid">
+              <div className="panel orders-panel">
+                <div className="panel-heading">
+                  <div>
+                    <h3>Current Orders</h3>
+                    <p>Manage your delivery requests</p>
+                  </div>
+                  <span className="count">{activeOrders.length} Active</span>
+                </div>
+
+                {activeOrders.length === 0 ? (
+                  <p className="empty">No active orders right now.</p>
+                ) : activeOrders.map(order => (
+                  <div className="order" key={order.id}>
+                    <div className="order-top">
+                      <strong>{order.id}</strong>
+                      <span className={`status ${statusColor(order.status)}`}>
+                        {order.status}
+                      </span>
+                    </div>
+                    <h4>{order.customer}</h4>
+                    <p>📍 {order.address}</p>
+                    <div className="order-bottom">
+                      <strong>₹{order.amount}</strong>
+                      <button onClick={() => updateOrder(order.id)}>
+                        {order.status === "In Transit" ? "Mark Delivered" :
+                         order.status === "Picked Up" ? "Start Delivery" :
+                         "Mark Picked Up"}
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="right-column">
+                <div className="panel earnings-panel">
+                  <h3>Earnings Summary</h3>
+                  <p>Your earnings today</p>
+                  <h1>₹{earnings.toLocaleString("en-IN")}</h1>
+                  <span className="positive">↑ 12.5% compared to yesterday</span>
+                  <div className="earning-row">
+                    <span>Delivery earnings</span>
+                    <strong>₹1,500</strong>
+                  </div>
+                  <div className="earning-row">
+                    <span>Incentives</span>
+                    <strong>₹250</strong>
+                  </div>
+                  <div className="earning-row">
+                    <span>Tips</span>
+                    <strong>₹100</strong>
+                  </div>
+                </div>
+
+                <div className="panel performance-panel">
+                  <h3>Performance</h3>
+                  <Performance label="On-time delivery" value="96%" percent={96} />
+                  <Performance label="Order completion" value="92%" percent={92} />
+                  <Performance label="Customer satisfaction" value="98%" percent={98} />
+                </div>
+              </div>
+            </section>
+
+            <section className="panel activity">
+              <div className="panel-heading">
+                <div>
+                  <h3>Delivery Activity</h3>
+                  <p>Your delivery progress today</p>
+                </div>
+              </div>
+              <div className="activity-chart">
+                {[35, 55, 42, 75, 60, 90, 65, 100, 70, 85, 55, 95].map((height, i) => (
+                  <div className="chart-item" key={i}>
+                    <div className="chart-bar" style={{height: `${height}%`}} />
+                    <small>{["8AM","9AM","10AM","11AM","12PM","1PM","2PM","3PM","4PM","5PM","6PM","7PM"][i]}</small>
+                  </div>
+                ))}
+              </div>
+            </section>
+          </>
+        )}
+
+        {activeTab === "Orders" && (
+          <section className="panel">
+            <h3>All Orders</h3>
+            {orders.map(order => (
+              <div className="order" key={order.id}>
+                <div className="order-top">
+                  <strong>{order.id}</strong>
+                  <span className={`status ${statusColor(order.status)}`}>{order.status}</span>
+                </div>
+                <h4>{order.customer}</h4>
+                <p>📍 {order.address}</p>
+                <strong>₹{order.amount}</strong>
+                {order.status !== "Delivered" && (
+                  <button className="action-button" onClick={() => updateOrder(order.id)}>
+                    Update Status
+                  </button>
+                )}
+              </div>
+            ))}
+          </section>
+        )}
+
+        {activeTab === "Earnings" && (
+          <section className="panel">
+            <h3>My Earnings</h3>
+            <h1 className="big-amount">₹{earnings.toLocaleString("en-IN")}</h1>
+            <p>Today's total earnings</p>
+            <div className="earning-row"><span>Delivery earnings</span><strong>₹1,500</strong></div>
+            <div className="earning-row"><span>Incentives</span><strong>₹250</strong></div>
+            <div className="earning-row"><span>Tips</span><strong>₹100</strong></div>
+          </section>
+        )}
+
+        {activeTab === "Performance" && (
+          <section className="panel">
+            <h3>My Performance</h3>
+            <Performance label="On-time delivery" value="96%" percent={96} />
+            <Performance label="Order completion" value="92%" percent={92} />
+            <Performance label="Customer satisfaction" value="98%" percent={98} />
+            <h2>4.9 ★</h2>
+            <p>Overall customer rating</p>
+          </section>
+        )}
+      </main>
+    </div>
+  );
+}
+
+function Stat({title, value, change, icon}) {
+  return (
+    <div className="stat-card">
+      <div className="stat-top">
+        <span>{title}</span>
+        <span className="stat-icon">{icon}</span>
+      </div>
+      <h2>{value}</h2>
+      <small>{change}</small>
+    </div>
+  );
+}
+
+function Performance({label, value, percent}) {
+  return (
+    <div className="performance-item">
+      <div className="performance-label">
+        <span>{label}</span><strong>{value}</strong>
+      </div>
+      <div className="progress">
+        <div style={{width: `${percent}%`}} />
+      </div>
+    </div>
+  );
+}
+
+export default App;
